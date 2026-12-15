@@ -1,0 +1,169 @@
+
+import javax.swing.*;
+import java.awt.*;
+
+public class TicTacToeGame extends JFrame {
+
+    private final JButton[] buttons = new JButton[9];
+    private char currentPlayer = 'X';
+    private int moves = 0;
+    private JLabel statusLabel;
+
+    private final Color BACKGROUND = new Color(30, 30, 46);
+    private final Color BUTTON_COLOR = new Color(49, 50, 68);
+    private final Color X_COLOR = new Color(137, 180, 250);
+    private final Color O_COLOR = new Color(243, 139, 168);
+
+    public TicTacToeGame() {
+
+        setTitle("Tic Tac Toe");
+        setSize(450, 550);
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setLocationRelativeTo(null);
+        setResizable(false);
+
+        JPanel mainPanel = new JPanel(new BorderLayout(15, 15));
+        mainPanel.setBackground(BACKGROUND);
+        mainPanel.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
+
+        // TITLE
+        JLabel title = new JLabel("TIC TAC TOE", SwingConstants.CENTER);
+        title.setFont(new Font("Arial", Font.BOLD, 32));
+        title.setForeground(Color.WHITE);
+
+        mainPanel.add(title, BorderLayout.NORTH);
+
+        // GAME BOARD
+        JPanel board = new JPanel(new GridLayout(3, 3, 10, 10));
+        board.setBackground(BACKGROUND);
+
+        for (int i = 0; i < 9; i++) {
+
+            final int index = i;
+
+            buttons[i] = new JButton("");
+            buttons[i].setFont(new Font("Arial", Font.BOLD, 55));
+            buttons[i].setBackground(BUTTON_COLOR);
+            buttons[i].setForeground(Color.WHITE);
+            buttons[i].setFocusPainted(false);
+            buttons[i].setBorderPainted(false);
+            buttons[i].setOpaque(true);
+            buttons[i].addActionListener(e -> playMove(index));
+
+            board.add(buttons[i]);
+        }
+
+        mainPanel.add(board, BorderLayout.CENTER);
+
+        // BOTTOM PANEL
+        JPanel bottom = new JPanel(new GridLayout(2, 1, 10, 10));
+        bottom.setBackground(BACKGROUND);
+
+        statusLabel = new JLabel("Player X's Turn", SwingConstants.CENTER);
+        statusLabel.setFont(new Font("Arial", Font.BOLD, 22));
+        statusLabel.setForeground(X_COLOR);
+
+        JButton resetButton = new JButton("NEW GAME");
+        resetButton.setFont(new Font("Arial", Font.BOLD, 18));
+        resetButton.setBackground(new Color(166, 227, 161));
+        resetButton.setForeground(new Color(30, 30, 46));
+        resetButton.setFocusPainted(false);
+        resetButton.setBorderPainted(false);
+        resetButton.addActionListener(e -> resetGame());
+
+        bottom.add(statusLabel);
+        bottom.add(resetButton);
+
+        mainPanel.add(bottom, BorderLayout.SOUTH);
+
+        add(mainPanel);
+
+        setVisible(true);
+    }
+
+    private void playMove(int index) {
+
+        if (!buttons[index].getText().isEmpty()) {
+            return;
+        }
+
+        buttons[index].setText(String.valueOf(currentPlayer));
+
+        buttons[index].setForeground(
+            currentPlayer == 'X' ? X_COLOR : O_COLOR
+        );
+
+        moves++;
+
+        if (hasWinner()) {
+
+            statusLabel.setText("Player " + currentPlayer + " Wins!");
+
+            disableBoard();
+
+        } else if (moves == 9) {
+
+            statusLabel.setText("It's a Draw!");
+
+        } else {
+
+            currentPlayer = (currentPlayer == 'X') ? 'O' : 'X';
+
+            statusLabel.setText("Player " + currentPlayer + "'s Turn");
+
+            statusLabel.setForeground(
+                currentPlayer == 'X' ? X_COLOR : O_COLOR
+            );
+        }
+    }
+
+    private boolean hasWinner() {
+
+        int[][] lines = {
+            {0,1,2}, {3,4,5}, {6,7,8},
+            {0,3,6}, {1,4,7}, {2,5,8},
+            {0,4,8}, {2,4,6}
+        };
+
+        for (int[] line : lines) {
+
+            String a = buttons[line[0]].getText();
+            String b = buttons[line[1]].getText();
+            String c = buttons[line[2]].getText();
+
+            if (!a.isEmpty() && a.equals(b) && b.equals(c)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private void disableBoard() {
+
+        for (JButton button : buttons) {
+            button.setEnabled(false);
+        }
+    }
+
+    private void resetGame() {
+
+        currentPlayer = 'X';
+        moves = 0;
+
+        for (JButton button : buttons) {
+            button.setText("");
+            button.setEnabled(true);
+            button.setForeground(Color.WHITE);
+        }
+
+        statusLabel.setText("Player X's Turn");
+        statusLabel.setForeground(X_COLOR);
+    }
+
+    public static void main(String[] args) {
+
+        SwingUtilities.invokeLater(TicTacToeGame::new);
+
+    }
+}
